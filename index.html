@@ -1078,6 +1078,13 @@
   html[data-theme="light"] .base-banner .bb-pick input { color-scheme: light; }
   html[data-theme="light"] ::selection { background: #f5a300; color: #101114; }
   .theme-btn { font-size: 11px; }
+  /* Accessibility (11/28/2026): readable button text, 44px taps, reduce motion. */
+  .header-btn { min-height: 44px; font-size: 16px; }
+  @media (max-width: 480px) { .header-btn { font-size: 15px; } }
+  .action-btn-sm { min-height: 44px; font-size: 16px; }
+  .sidebar-close, .x-close { min-width: 44px; min-height: 44px; }
+  .sidebar-backup button { min-height: 44px; }
+  @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
@@ -1123,19 +1130,19 @@ catch (e) { document.body.classList.add('simple'); }
 </svg>
 
 <!-- Header -->
-<div class="header">
+<div class="header" role="banner">
   <h1>Drive &amp; Work <span>Log</span><small>Lyle Krug's record of every drive, work hour, mile and receipt</small></h1>
   <div style="display:flex;gap:8px;align-items:center">
     <span id="appVersion" class="full-only" style="font-size:10px;color:#969aa4;font-weight:600" title="App version — read this to confirm you're on the latest"></span>
     <span id="cloudSyncIndicator" style="font-size:12px;color:#969aa4;cursor:pointer;font-weight:700;font-family:var(--font-disp);letter-spacing:1px;text-transform:uppercase" onclick="manualSync()" title="Tap to back up now">BACKUP …</span>
-    <button id="cloudAuthBtn" class="header-btn" onclick="cloudAuthUser ? signOutOfCloud() : signInToCloud()" title="Backup is off — your records are saved on this device only" style="font-size:11px">Turn on backup</button>
+    <button id="cloudAuthBtn" class="header-btn" onclick="cloudAuthUser ? signOutOfCloud() : signInToCloud()" title="Backup is off — your records are saved on this device only">Turn on backup</button>
     <button id="themeBtn" class="header-btn theme-btn" onclick="toggleTheme()" title="Switch between light and dark screen">Light</button>
     <button class="header-btn full-only" onclick="openSettings()" title="Settings"><svg class="ic"><use href="#i-gear"/></svg></button>
     <button class="header-btn" onclick="openSidebar()" title="Jobs you've marked done"><span>Finished (<span id="completedCount">0</span>)</span></button>
   </div>
 </div>
 
-<div class="main">
+<div class="main" role="main">
 
 <!-- DAY BOARD — the whole app opens on TODAY: status, one big next action, today's timeline -->
 <div class="dashboard" id="myDayCard">
@@ -1185,19 +1192,19 @@ catch (e) { document.body.classList.add('simple'); }
 <!-- TRIP SELECTOR -->
 <div class="section full-only" style="padding:10px 14px;display:flex;align-items:center;gap:6px;flex-wrap:wrap;background:var(--bg);border-color:var(--accent)">
   <span style="font-size:11px;color:var(--dim);font-weight:700;letter-spacing:1px">TRIP:</span>
-  <select id="tripSelector" onchange="switchToTrip(this.value)" style="flex:1;min-width:120px;padding:8px 10px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;font-family:inherit;outline:none">
+  <select id="tripSelector" aria-label="Trip" onchange="switchToTrip(this.value)" style="flex:1;min-width:120px;padding:8px 10px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;font-family:inherit;outline:none">
     <option value="">— Solo jobs (no trip) —</option>
   </select>
-  <button class="action-btn-sm" style="margin:0;padding:7px 10px;font-size:12px" onclick="newTrip()" title="Start a new multi-job trip">+ Trip</button>
-  <button class="action-btn-sm" id="tripTotalsBtn" style="margin:0;padding:7px 10px;font-size:12px;background:var(--yellow);color:#101114" onclick="generateTripTotals()" disabled title="Generate trip totals report">Totals</button>
-  <button class="action-btn-sm" id="closeTripBtn" style="margin:0;padding:7px 10px;font-size:12px" onclick="closeTrip()" disabled title="Mark trip as closed">Close</button>
+  <button class="action-btn-sm" style="margin:0;padding:7px 10px;font-size:15px" onclick="newTrip()" title="Start a new multi-job trip">+ Trip</button>
+  <button class="action-btn-sm" id="tripTotalsBtn" style="margin:0;padding:7px 10px;font-size:15px;background:var(--yellow);color:#101114" onclick="generateTripTotals()" disabled title="Generate trip totals report">Totals</button>
+  <button class="action-btn-sm" id="closeTripBtn" style="margin:0;padding:7px 10px;font-size:15px" onclick="closeTrip()" disabled title="Mark trip as closed">Close</button>
   <button class="action-btn-sm" id="deleteTripBtn" style="margin:0;padding:7px 10px;font-size:12px" onclick="deleteCurrentTrip()" disabled title="Delete trip (jobs become solo)"><svg class="ic"><use href="#i-trash"/></svg></button>
 </div>
 
 <!-- DRAFT SELECTOR -->
 <div class="section full-only" style="padding:12px 14px;display:flex;align-items:center;gap:8px;flex-wrap:wrap">
   <span style="font-size:12px;color:var(--dim);font-weight:700;letter-spacing:1px">EDITING:</span>
-  <select id="draftSelector" onchange="switchToDraft(this.value)" style="flex:1;min-width:140px;padding:8px 10px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;font-family:inherit;outline:none">
+  <select id="draftSelector" aria-label="Job in progress" onchange="switchToDraft(this.value)" style="flex:1;min-width:140px;padding:8px 10px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:14px;font-family:inherit;outline:none">
     <option value="">— New Job —</option>
   </select>
   <button class="action-btn-sm" style="margin:0;padding:8px 12px" onclick="newDraft()" title="Start a new in-progress job (in current trip)">+ New</button>
@@ -1682,10 +1689,10 @@ function toggleReportsRack() {
 
 <!-- Sidebar -->
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
-<div class="sidebar" id="sidebar">
+<div role="dialog" aria-modal="true" aria-label="Finished jobs" class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <h2>Completed Jobs</h2>
-    <button class="sidebar-close" onclick="closeSidebar()">&times;</button>
+    <button class="sidebar-close" onclick="closeSidebar()" aria-label="Close">&times;</button>
   </div>
   <div class="sidebar-backup">
     <button onclick="exportAllJobs()"><svg class="ic"><use href="#i-up"/></svg> Backup</button>
@@ -1696,13 +1703,13 @@ function toggleReportsRack() {
 </div>
 
 <!-- Photo Search modal -->
-<div id="photoSearchModal" style="display:none;position:fixed;inset:0;background:#111318;color:#e8eaf0;z-index:300;overflow-y:auto">
+<div role="dialog" aria-modal="true" aria-label="Photo search" id="photoSearchModal" style="display:none;position:fixed;inset:0;background:#111318;color:#e8eaf0;z-index:300;overflow-y:auto">
   <div style="max-width:1200px;margin:0 auto;padding:20px">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border);padding-bottom:12px;margin-bottom:16px;gap:10px">
       <h1 style="font-size:20px;font-weight:700">Search Every Photo, Every Job</h1>
       <button onclick="closePhotoSearch()" style="padding:8px 16px;background:var(--input);border:1px solid var(--border);border-radius:6px;color:var(--text);cursor:pointer;font-weight:600">✕ Close</button>
     </div>
-    <input id="photoSearchInput" type="text" placeholder="Type to search: nozzle, pump, Phoenix, before, pump room..." oninput="renderPhotoSearch()" style="width:100%;padding:14px 16px;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:16px;outline:none;margin-bottom:14px">
+    <input id="photoSearchInput" type="text" aria-label="Search photos" placeholder="Type to search: nozzle, pump, Phoenix, before, pump room..." oninput="renderPhotoSearch()" style="width:100%;padding:14px 16px;background:var(--input);border:1px solid var(--border);border-radius:8px;color:var(--text);font-size:16px;outline:none;margin-bottom:14px">
     <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:14px">
       <button class="action-btn-sm" style="margin:0;padding:6px 12px;font-size:12px" onclick="setPhotoSearchPhase('')">All</button>
       <button class="action-btn-sm" style="margin:0;padding:6px 12px;font-size:12px" onclick="setPhotoSearchPhase('before')">Before</button>
@@ -1716,7 +1723,7 @@ function toggleReportsRack() {
 </div>
 
 <!-- Master Log modal — full-screen spreadsheet of all activity -->
-<div id="masterLogModal" style="display:none;position:fixed;inset:0;background:#fff;color:#111;z-index:300;overflow-y:auto">
+<div role="dialog" aria-modal="true" aria-label="Master log" id="masterLogModal" style="display:none;position:fixed;inset:0;background:#fff;color:#111;z-index:300;overflow-y:auto">
   <div style="max-width:1400px;margin:0 auto;padding:20px">
     <div style="display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #111;padding-bottom:12px;margin-bottom:16px;flex-wrap:wrap;gap:10px">
       <div>
@@ -1809,7 +1816,7 @@ function toggleReportsRack() {
 <input type="file" id="importInput" class="hidden" accept=".json,application/json">
 
 <!-- Save dialog -->
-<div class="dialog-overlay" id="saveDialog">
+<div role="dialog" aria-modal="true" aria-label="Save" class="dialog-overlay" id="saveDialog">
   <div class="dialog">
     <h3>Job report generated</h3>
     <p>Save this job and start a new one?</p>
@@ -1821,7 +1828,7 @@ function toggleReportsRack() {
 </div>
 
 <!-- Send GC Completion Report dialog -->
-<div class="dialog-overlay" id="sendGcReportDialog">
+<div role="dialog" aria-modal="true" aria-label="Send report" class="dialog-overlay" id="sendGcReportDialog">
   <div class="dialog" style="max-width:480px;text-align:left">
     <h3 style="text-align:center;margin-bottom:6px">Send GC Completion Report</h3>
     <p style="text-align:center;color:var(--dim);font-size:13px;margin-bottom:14px">Pick the GC superintendent or rep to send to:</p>
@@ -1835,7 +1842,7 @@ function toggleReportsRack() {
 </div>
 
 <!-- QR sticker dialog -->
-<div class="dialog-overlay" id="qrStickerDialog">
+<div role="dialog" aria-modal="true" aria-label="QR sticker" class="dialog-overlay" id="qrStickerDialog">
   <div class="dialog" style="max-width:520px;text-align:center">
     <h3 style="margin-bottom:6px">QR Help Sticker</h3>
     <p style="color:var(--dim);font-size:13px;margin-bottom:14px">Print this and stick it on the equipment. When anyone scans it, they get troubleshooting AND you get notified.</p>
@@ -1853,7 +1860,7 @@ function toggleReportsRack() {
 </div>
 
 <!-- Send User Guide dialog -->
-<div class="dialog-overlay" id="sendUserGuideDialog">
+<div role="dialog" aria-modal="true" aria-label="Send user guide" class="dialog-overlay" id="sendUserGuideDialog">
   <div class="dialog" style="max-width:480px;text-align:left">
     <h3 style="text-align:center;margin-bottom:6px">Send User Guide</h3>
     <p style="text-align:center;color:var(--dim);font-size:13px;margin-bottom:14px">Who do you want to send this to?</p>
@@ -1867,7 +1874,7 @@ function toggleReportsRack() {
 </div>
 
 <!-- Settings dialog -->
-<div class="dialog-overlay" id="settingsDialog">
+<div role="dialog" aria-modal="true" aria-label="Settings" class="dialog-overlay" id="settingsDialog">
   <div class="dialog" style="max-width:520px;text-align:left">
     <h3 style="text-align:center">Settings</h3>
     <div style="margin:16px 0">
@@ -1884,10 +1891,10 @@ function toggleReportsRack() {
         Auto-emails Robert + Sean (CC you) when you start driving before 6 AM and when you finish that drive — with the time and city. Paste your 3 EmailJS IDs below. They're stored on this device only, never in the app code.
         <br>Set up free at <a href="https://www.emailjs.com" target="_blank" style="color:var(--accent)">emailjs.com</a> — see the steps I gave you.
       </p>
-      <input type="text" id="ejsServiceId" placeholder="Service ID (e.g. service_ab12cd3)" style="width:100%;padding:9px 12px;margin-bottom:8px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:monospace;outline:none">
-      <input type="text" id="ejsTemplateId" placeholder="Notification Template ID (text emails)" style="width:100%;padding:9px 12px;margin-bottom:8px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:monospace;outline:none">
-      <input type="text" id="ejsPhotoTemplateId" placeholder="Photo Template ID (optional — for end-of-day photos)" style="width:100%;padding:9px 12px;margin-bottom:8px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:monospace;outline:none">
-      <input type="text" id="ejsPublicKey" placeholder="Public Key (e.g. aB1cD2eF3gH4iJ5)" style="width:100%;padding:9px 12px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:monospace;outline:none">
+      <input type="text" id="ejsServiceId" aria-label="EmailJS service ID" placeholder="Service ID (e.g. service_ab12cd3)" style="width:100%;padding:9px 12px;margin-bottom:8px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:monospace;outline:none">
+      <input type="text" id="ejsTemplateId" aria-label="EmailJS notification template ID" placeholder="Notification Template ID (text emails)" style="width:100%;padding:9px 12px;margin-bottom:8px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:monospace;outline:none">
+      <input type="text" id="ejsPhotoTemplateId" aria-label="EmailJS photo template ID" placeholder="Photo Template ID (optional — for end-of-day photos)" style="width:100%;padding:9px 12px;margin-bottom:8px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:monospace;outline:none">
+      <input type="text" id="ejsPublicKey" aria-label="EmailJS public key" placeholder="Public Key (e.g. aB1cD2eF3gH4iJ5)" style="width:100%;padding:9px 12px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:monospace;outline:none">
       <div style="font-size:11px;color:var(--dim);margin-top:8px;line-height:1.5">Photo emails need an EmailJS <strong>paid</strong> plan (attachments). The Photo Template is a 2nd template with one Variable Attachment named <code>photos_image</code>. Leave it blank to skip photo emails — the text emails work on the free plan.</div>
       <button class="btn-dim" onclick="testDriveEmail()" style="width:100%;margin-top:10px">Send Test Email Now</button>
     </div>
@@ -1901,7 +1908,7 @@ function toggleReportsRack() {
 </div>
 
 <!-- MARKUP OVERLAY -->
-<div class="markup-overlay" id="markupOverlay">
+<div role="dialog" aria-modal="true" aria-label="Mark up photo" class="markup-overlay" id="markupOverlay">
   <div class="markup-toolbar">
     <div class="markup-toolbar-group">
       <button class="markup-btn markup-cancel" onclick="closeMarkup()" title="Cancel — discard changes">← Cancel</button>
@@ -1940,7 +1947,7 @@ function toggleReportsRack() {
 </div>
 
 <!-- Found Contacts dialog -->
-<div class="dialog-overlay" id="foundContactsDialog">
+<div role="dialog" aria-modal="true" aria-label="Contacts found" class="dialog-overlay" id="foundContactsDialog">
   <div class="dialog" style="max-width:560px;text-align:left">
     <h3 style="text-align:center">Found Contacts</h3>
     <p style="font-size:13px;color:var(--dim);text-align:center;margin-bottom:14px">Pick the ones to add to your Contacts section.</p>
@@ -4809,7 +4816,7 @@ async function dayStripTap(i, isRefresh) {
     <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;background:var(--surface)">
       <span style="font-weight:700;font-size:14px;font-family:var(--font-disp);letter-spacing:1px;text-transform:uppercase;${isTodayPanel ? 'color:var(--accent)' : ''}">${label}</span>
       <span style="font-size:12px;color:var(--dim);font-family:var(--font-disp);letter-spacing:.5px">${bits.join(' · ') || 'nothing logged'}</span>
-      <button onclick="dayStripTap(${i})" style="background:none;border:none;color:var(--dim);font-size:16px;cursor:pointer;padding:0 4px">✕</button>
+      <button class="x-close" onclick="dayStripTap(${i})" aria-label="Close this day" style="background:none;border:none;color:var(--dim);font-size:16px;cursor:pointer;padding:0 4px">✕</button>
     </div>
     ${rows || `<div style="padding:14px;text-align:center;color:var(--dim);font-size:13px">${isTodayPanel ? 'Nothing logged yet today — hit START DRIVE when you roll out.' : 'Nothing happened this day.'}</div>`}`;
 }
@@ -5370,6 +5377,7 @@ function showToast(msg, kind = 'info', ms = 3500) {
   if (!container) {
     container = document.createElement('div');
     container.id = '__toastContainer';
+    container.setAttribute('role', 'status'); container.setAttribute('aria-live', 'polite');
     container.style.cssText = 'position:fixed;top:70px;left:50%;transform:translateX(-50%);z-index:9999;pointer-events:none;display:flex;flex-direction:column;gap:8px;align-items:center;max-width:92vw';
     document.body.appendChild(container);
   }
@@ -12752,6 +12760,50 @@ async function maybeShowEodBanner() {
   setTimeout(() => { maybeShowEodBanner(); }, 1500);
   // Re-check every 30 min in case the user has the app open through 4pm
   setInterval(() => { maybeShowEodBanner(); }, 30 * 60 * 1000);
+})();
+</script>
+
+<script>
+// Accessibility helpers (11/28/2026). Reads only; never touches records, saves, emails or reports.
+// 1. Tie each on-screen <label> to the box right after it, so a screen reader says "Client Name" not "edit text".
+// 2. When a pop-up screen (role="dialog") opens, move focus into it; when it closes, put focus back.
+(function () {
+  function linkLabels(root) {
+    (root.querySelectorAll ? root : document).querySelectorAll('label:not([for]):not([data-a11y])').forEach(function (lab) {
+      lab.setAttribute('data-a11y', '1');
+      if (lab.querySelector('input,select,textarea')) return;          // already wraps its box
+      var n = lab.nextElementSibling;
+      var box = n && /^(INPUT|SELECT|TEXTAREA)$/.test(n.tagName) ? n : (n && n.querySelector ? n.querySelector('input,select,textarea') : null);
+      if (!box || box.type === 'hidden' || box.getAttribute('aria-label') || (box.labels && box.labels.length)) return;
+      if (box.id) lab.htmlFor = box.id; else box.setAttribute('aria-label', lab.textContent.trim());
+    });
+  }
+  var lastFocus = new WeakMap();
+  function shown(d) { return getComputedStyle(d).display !== 'none' && getComputedStyle(d).visibility !== 'hidden' && d.getBoundingClientRect().width > 0; }
+  function watchDialogs() {
+    document.querySelectorAll('[role="dialog"]').forEach(function (d) {
+      var was = shown(d);
+      new MutationObserver(function () {
+        var now = shown(d);
+        if (now === was) return; was = now;
+        if (now) {
+          lastFocus.set(d, document.activeElement);
+          var f = d.querySelector('h1,h2,h3,button,input,select,textarea,a[href]');
+          if (f && /^H[1-3]$/.test(f.tagName)) f.setAttribute('tabindex', '-1');
+          (f || (d.setAttribute('tabindex', '-1'), d)).focus({ preventScroll: true });
+        } else {
+          var back = lastFocus.get(d); if (back && back.focus && document.contains(back)) back.focus({ preventScroll: true });
+        }
+      }).observe(d, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    });
+  }
+  function start() {
+    linkLabels(document);
+    new MutationObserver(function (ms) { ms.forEach(function (m) { m.addedNodes.forEach(function (n) { if (n.nodeType === 1) linkLabels(n.parentNode || n); }); }); })
+      .observe(document.body, { childList: true, subtree: true });
+    watchDialogs();
+  }
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start); else start();
 })();
 </script>
 

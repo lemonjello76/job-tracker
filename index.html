@@ -1689,7 +1689,7 @@ function toggleReportsRack() {
 
 <!-- Sidebar -->
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="closeSidebar()"></div>
-<div role="dialog" aria-modal="true" aria-label="Finished jobs" class="sidebar" id="sidebar">
+<div role="dialog" aria-modal="true" aria-label="Completed jobs" class="sidebar" id="sidebar">
   <div class="sidebar-header">
     <h2>Completed Jobs</h2>
     <button class="sidebar-close" onclick="closeSidebar()" aria-label="Close">&times;</button>
@@ -12779,12 +12779,20 @@ async function maybeShowEodBanner() {
     });
   }
   var lastFocus = new WeakMap();
-  function shown(d) { return getComputedStyle(d).display !== 'none' && getComputedStyle(d).visibility !== 'hidden' && d.getBoundingClientRect().width > 0; }
+  // "Shown" = displayed AND on screen (the Finished sidebar slides off-screen instead of hiding).
+  function shown(d) {
+    var s = getComputedStyle(d), r = d.getBoundingClientRect();
+    return s.display !== 'none' && s.visibility !== 'hidden' && r.width > 0 && r.left < innerWidth - 1 && r.right > 1;
+  }
+  // A closed pop-up that only slid off-screen is made inert, so Tab can't wander into its hidden buttons.
+  function setInert(d, on) { if (getComputedStyle(d).display === 'none') return d.removeAttribute('inert'); if (on) d.setAttribute('inert', ''); else d.removeAttribute('inert'); }
   function watchDialogs() {
     document.querySelectorAll('[role="dialog"]').forEach(function (d) {
       var was = shown(d);
-      new MutationObserver(function () {
+      setInert(d, !was);
+      function check() {
         var now = shown(d);
+        setInert(d, !now);
         if (now === was) return; was = now;
         if (now) {
           lastFocus.set(d, document.activeElement);
@@ -12794,7 +12802,21 @@ async function maybeShowEodBanner() {
         } else {
           var back = lastFocus.get(d); if (back && back.focus && document.contains(back)) back.focus({ preventScroll: true });
         }
-      }).observe(d, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+      }
+      // Open/close may slide: un-inert at once so taps work mid-slide, then judge again once the slide ends.
+      new MutationObserver(function () { d.removeAttribute('inert'); setTimeout(check, 450); })
+        .observe(d, { attributes: true, attributeFilter: ['style', 'class', 'hidden'] });
+    });
+    // Keep Tab inside an open pop-up: past the last item wraps to the first, and back.
+    document.addEventListener('keydown', function (e) {
+      if (e.key !== 'Tab') return;
+      var open = [].filter.call(document.querySelectorAll('[role="dialog"][aria-modal="true"]'), shown).pop();
+      if (!open) return;
+      var items = [].filter.call(open.querySelectorAll('a[href],button,input,select,textarea,[tabindex]:not([tabindex="-1"])'), function (el) { return !el.disabled && el.getClientRects().length && getComputedStyle(el).visibility !== 'hidden'; });
+      if (!items.length) return;
+      var first = items[0], last = items[items.length - 1], a = document.activeElement;
+      if (!open.contains(a) || a === open || (e.shiftKey && (a === first || !items.includes(a)))) { if (e.shiftKey) { e.preventDefault(); last.focus(); } else if (!open.contains(a)) { e.preventDefault(); first.focus(); } }
+      else if (!e.shiftKey && a === last) { e.preventDefault(); first.focus(); }
     });
   }
   function start() {

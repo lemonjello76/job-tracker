@@ -287,6 +287,82 @@ const doc = dom.window.document;
     win.getRunningSegment = realRunning;
   } catch (e) { fail('location log check threw: ' + e.message.slice(0, 140)); }
 
+  // 2j. office emails on, Robert only (CC Lyle) — Sean is off every list
+  try {
+    const to = win.eval('DRIVE_EMAIL_TO'), eod = win.eval('EOD_RECIPIENTS.join(",")'), on = win.eval('DAILY_EMAILS_ENABLED');
+    if (to !== 'robertl@mistamerica.com' || eod !== 'robertl@mistamerica.com' || on !== true) fail('emails: expected on + Robert only, got to=' + to + ' eod=' + eod + ' on=' + on);
+    else if (/seann@/i.test(html.replace(/\/\/.*$/gm, ''))) fail('emails: seann@ still in the app');
+    else pass('office emails on, Robert only');
+  } catch (e) { fail('email check threw: ' + e.message.slice(0, 140)); }
+
+  // 2k. planned stops: coordinates/links parse, arrival asks once, leaving asks after 2 fixes,
+  // start work names the job after the stop, report shows planned vs GPS
+  try {
+    const realRunning = win.getRunningSegment;
+    const day = win.dayKey();
+    const p1 = win.planParsePlace('31.313106, -94.724246');
+    const p2 = win.planParsePlace('https://www.google.com/maps/place/x/@31.3131,-94.7242,17z');
+    const p3 = win.planParsePlace('4600 S Medford Dr, Lufkin, TX');
+    win.localStorage.setItem('fieldlog_plan', JSON.stringify([{ id: 'plan_t1', day, name: 'CFA 6139 Lufkin', addr: '4600 S Medford Dr', found: 'Chick-fil-A, Lufkin', lat: 31.313106, lng: -94.724246, town: 'Lufkin, TX', addedAt: 1 }]));
+    win.localStorage.removeItem('fieldlog_planAsked');
+    win.getRunningSegment = () => undefined;
+    const now = Date.now();
+    win.planCheck({ lat: 31.31320, lng: -94.72430, acc: 15, t: now });
+    const arrive = win.document.getElementById('planPrompt');
+    const arriveTxt = arrive ? arrive.textContent : '';
+    win.hideBanner('planPrompt');
+    win.planCheck({ lat: 31.31321, lng: -94.72431, acc: 15, t: now + 30000 });
+    const askedTwice = !!win.document.getElementById('planPrompt');
+    win.hideBanner('planPrompt');
+    const work = { type: 'workday', startedAt: now, startGps: { lat: 31.3131, lng: -94.7242 } };
+    win.getRunningSegment = () => work;
+    win.planCheck({ lat: 31.3200, lng: -94.7242, acc: 15, t: now + 60000 });
+    const leaveFirst = !!win.document.getElementById('planPrompt');
+    win.planCheck({ lat: 31.3205, lng: -94.7242, acc: 15, t: now + 90000 });
+    const leave = win.document.getElementById('planPrompt');
+    const leaveTxt = leave ? leave.textContent : '';
+    win.hideBanner('planPrompt');
+    win.getRunningSegment = realRunning;
+    await win.planSwitchToStopJob(win.planAll()[0]);
+    const jobName = win.document.getElementById('client').value;
+    win.localStorage.setItem('fieldlog_trail_' + day, JSON.stringify([{ t: now, lat: 31.3132, lng: -94.7243, acc: 12, src: 'open' }]));
+    const rep = win.trailReportHtml(day);
+    if (!p1 || Math.abs(p1.lat - 31.313106) > 1e-6 || !p2 || p2.lng !== -94.7242 || p3 !== null) fail('planned stops: place parsing wrong');
+    else if (!/You're at CFA 6139 Lufkin/.test(arriveTxt)) fail('planned stops: no arrival prompt inside 200 m');
+    else if (askedTwice) fail('planned stops: arrival asked twice on the same visit');
+    else if (leaveFirst) fail('planned stops: leave prompt fired on a single fix');
+    else if (!/Left CFA 6139 Lufkin/.test(leaveTxt)) fail('planned stops: no leave prompt after 2 fixes 400 m+ out');
+    else if (jobName !== 'CFA 6139 Lufkin') fail('planned stops: job not named after the stop (' + jobName + ')');
+    else if (!/Planned stops vs GPS/.test(rep) || !/CFA 6139 Lufkin/.test(rep)) fail('planned stops: report section missing');
+    else pass('planned stops: arrive/leave prompts, job named from the plan, planned vs GPS on the report');
+    win.localStorage.removeItem('fieldlog_plan'); win.localStorage.removeItem('fieldlog_planAsked'); win.localStorage.removeItem('fieldlog_trail_' + day);
+  } catch (e) { fail('planned stops check threw: ' + e.message.slice(0, 160)); }
+
+  // 2l. paste-in list: day ranges expand, coordinates skip the lookup, repeats are skipped, bad lines stay
+  try {
+    const realRev = win.reverseGeocode;
+    win.reverseGeocode = async () => ({ city: 'West Hills', state: 'CA' });
+    win.localStorage.removeItem('fieldlog_plan');
+    const days = win.planBulkDays('2026-12-10, 2026-12-12 to 2026-12-14');
+    win.openPlanSheet();
+    const box = () => win.document.getElementById('planBulk');
+    box().value = '2026-12-10, 2026-12-12 to 2026-12-14 | CFA 3739 West Hills | 6400 Fallbrook Ave, West Hills, CA 91307 | 34.186807, -118.623004\nnot a stop line';
+    await win.planBulkAdd();
+    const first = win.planAll();
+    const leftover = box() ? box().value : '';
+    box().value = '2026-12-10 | CFA 3739 West Hills | 6400 Fallbrook Ave | 34.186807, -118.623004';
+    await win.planBulkAdd();
+    const second = win.planAll();
+    win.document.getElementById('planOverlay').remove();
+    win.reverseGeocode = realRev;
+    if (days.join(',') !== '2026-12-10,2026-12-12,2026-12-13,2026-12-14') fail('paste list: day range wrong (' + days.join(',') + ')');
+    else if (first.length !== 4 || first.some(s => s.lat !== 34.186807 || s.name !== 'CFA 3739 West Hills' || s.town !== 'West Hills, CA')) fail('paste list: stops not added right (' + first.length + ')');
+    else if (leftover !== 'not a stop line') fail('paste list: bad line not left in the box');
+    else if (second.length !== 4) fail('paste list: repeat stop added twice');
+    else pass('paste list: day ranges, coordinates, repeats skipped, bad lines kept');
+    win.localStorage.removeItem('fieldlog_plan');
+  } catch (e) { fail('paste list check threw: ' + e.message.slice(0, 160)); }
+
   if (failed) { console.error('\nSMOKE TEST FAILED'); process.exit(1); }
   console.log('\nAll checks passed.');
   process.exit(0);

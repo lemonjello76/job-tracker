@@ -1045,6 +1045,21 @@
   .trail-list { border: 2px solid var(--line); border-top: 0; background: var(--surface); max-height: 260px; overflow: auto; }
   .trail-row { padding: 8px 12px; border-top: 1px solid var(--border); font-size: 14px; color: var(--text); }
   .trail-row span { display: block; font-size: 12px; color: var(--dim); }
+  .plan-btn { width: 100%; margin: 8px 0 0; text-align: left; }
+  .plan-sheet { background: var(--surface); border: 2px solid var(--accent); max-width: 460px; width: 100%; max-height: 88vh; overflow: auto; padding: 16px; color: var(--text); }
+  .plan-top { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+  .plan-sheet input, .plan-sheet textarea { width: 100%; box-sizing: border-box; font-size: 17px; padding: 10px; background: var(--input); color: var(--text); border: 2px solid var(--line); }
+  .plan-bulk { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+  .plan-bulk summary { cursor: pointer; font-weight: 700; font-size: 16px; padding: 6px 0; }
+  .plan-sheet textarea { font-size: 15px; font-family: inherit; resize: vertical; }
+  .plan-lbl { display: block; font-size: 13px; font-weight: 700; color: var(--dim); margin: 10px 0 4px; text-transform: uppercase; letter-spacing: .6px; }
+  .plan-msg { margin-top: 10px; font-size: 15px; color: var(--accent); }
+  .plan-list { margin-top: 14px; }
+  .plan-day { font-weight: 800; font-size: 14px; margin: 12px 0 4px; color: var(--accent); text-transform: uppercase; letter-spacing: .6px; }
+  .plan-row { display: flex; gap: 10px; align-items: center; justify-content: space-between; padding: 10px 0; border-top: 1px solid var(--border); }
+  .plan-row span { display: block; font-size: 13px; color: var(--dim); }
+  .plan-row a { font-size: 14px; color: var(--accent); }
+  .plan-row .action-btn-sm { margin: 0; flex: none; }
   html[data-theme="light"] {
     color-scheme: light;
     --bg: #e8e6e0; --surface: #ffffff; --input: #ffffff; --border: #8f939b; --line: #6b6f78;
@@ -1209,13 +1224,13 @@ catch (e) { document.body.classList.add('simple'); }
   </select>
   <button class="action-btn-sm" style="margin:0;padding:8px 12px" onclick="newDraft()" title="Start a new in-progress job (in current trip)">+ New</button>
   <button class="action-btn-sm" style="margin:0;padding:8px 10px" onclick="deleteCurrentDraft()" title="Delete this in-progress job"><svg class="ic"><use href="#i-trash"/></svg></button>
-  <button class="action-btn-sm" style="margin:0;padding:8px 10px;background:var(--accent);color:#101114" onclick="composeEodEmail()" title="Email this week's summary to Robert + Seann (sent Fridays)"><svg class="ic"><use href="#i-mail"/></svg> WEEK</button>
+  <button class="action-btn-sm" style="margin:0;padding:8px 10px;background:var(--accent);color:#101114" onclick="composeEodEmail()" title="Email this week's summary to Robert (sent Fridays)"><svg class="ic"><use href="#i-mail"/></svg> WEEK</button>
   <span id="autoSaveIndicator" style="font-size:11px;color:var(--green);min-width:54px;text-align:right;opacity:0;transition:opacity .3s">✓ Saved</span>
 </div>
 
 <!-- END-OF-DAY BANNER (shown after 4pm if today has unsent activity) -->
 <div id="eodBanner" style="display:none;position:fixed;bottom:16px;left:10px;right:10px;z-index:9999;background:var(--accent);color:#fff;padding:14px 16px;border-radius:var(--radius);box-shadow:0 4px 20px rgba(0,0,0,0.4);align-items:center;gap:10px;flex-wrap:wrap;max-width:560px;margin:0 auto">
-  <div style="flex:1;min-width:180px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px"><svg class="ic"><use href="#i-mail"/></svg> Send this week's summary to Robert + Seann?</div>
+  <div style="flex:1;min-width:180px;font-weight:600;font-size:14px;display:flex;align-items:center;gap:8px"><svg class="ic"><use href="#i-mail"/></svg> Send this week's summary to Robert?</div>
   <button onclick="composeEodEmail()" style="padding:8px 16px;background:#fff;color:var(--accent);border:none;border-radius:var(--radius);font-weight:700;cursor:pointer;font-family:inherit">Send</button>
   <button onclick="dismissEodBanner()" style="padding:8px 12px;background:transparent;color:#fff;border:1px solid #fff;border-radius:var(--radius);cursor:pointer;font-family:inherit">Later</button>
 </div>
@@ -1888,7 +1903,7 @@ function toggleReportsRack() {
     <div style="margin:16px 0;border-top:1px solid var(--border);padding-top:16px">
       <label style="display:block;font-size:13px;font-weight:600;color:var(--dim);margin-bottom:6px">Drive Notification Emails (EmailJS)</label>
       <p style="font-size:12px;color:var(--dim);margin:0 0 10px;line-height:1.5">
-        Auto-emails Robert + Sean (CC you) when you start driving before 6 AM and when you finish that drive — with the time and city. Paste your 3 EmailJS IDs below. They're stored on this device only, never in the app code.
+        Auto-emails Robert (CC you) when your day starts and when you tap Done for the day — with the time and city, plus the day recap. Paste your 3 EmailJS IDs below. They're stored on this device only, never in the app code.
         <br>Set up free at <a href="https://www.emailjs.com" target="_blank" style="color:var(--accent)">emailjs.com</a> — see the steps I gave you.
       </p>
       <input type="text" id="ejsServiceId" aria-label="EmailJS service ID" placeholder="Service ID (e.g. service_ab12cd3)" style="width:100%;padding:9px 12px;margin-bottom:8px;background:var(--input);border:1px solid var(--border);border-radius:var(--radius);color:var(--text);font-size:13px;font-family:monospace;outline:none">
@@ -3525,10 +3540,12 @@ let lastKnownGps = null; // most recent successful fix — reused when a fresh o
 function getGps() {
   return new Promise(resolve => {
     if (!navigator.geolocation) return resolve(lastKnownGps);
+    // A fix from the live GPS watch under 20 s old and within 50 m beats waiting on a new one
+    if (__liveFix && Date.now() - __liveFix.t < 20000 && __liveFix.acc <= 50) return resolve({ lat: __liveFix.lat, lng: __liveFix.lng, acc: __liveFix.acc });
     navigator.geolocation.getCurrentPosition(
       pos => { lastKnownGps = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: pos.coords.accuracy }; resolve(lastKnownGps); },
       () => resolve(lastKnownGps), // denied / timeout / no signal → fall back to last known, not null
-      { enableHighAccuracy: true, timeout: 10000, maximumAge: 60000 }
+      { enableHighAccuracy: true, timeout: 10000, maximumAge: 10000 }
     );
   });
 }
@@ -3875,7 +3892,7 @@ async function dayStartDriving() {
   dayFlowPromptShown = false;
   renderSegments(); updateDashboard(); startSegmentTicker(); autoSave(); // clock taps are the record: save now, not after the debounce
   showToast('Driving — tap STOP DRIVE when you arrive', 'good', 3000);
-  onDriveStarted(seg); // email Robert + Sean that the drive started
+  onDriveStarted(seg); // morning email to Robert (first activity of the day)
   setTimeout(() => promptOdometerPhoto(seg.id, 'start'), 250);
 }
 
@@ -3962,7 +3979,17 @@ async function dayResolveJob(gps) {
   if (!gps) gps = await getGps();
   let near = null;
   try { near = await findNearestPinnedJob(gps); } catch (e) {}
-  if (near && near.inside) {
+  const stop = gps && planStopNear(gps, PLAN_ARRIVE_M);
+  if (stop && !(near && near.inside && near.distanceM <= PLAN_ARRIVE_M)) {
+    if (confirm(`You're at ${stop.name} (planned stop).
+
+Start work here?
+
+OK = yes, start work  ·  Cancel = pick a different job`)) {
+      await planSwitchToStopJob(stop);
+      return true;
+    }
+  } else if (near && near.inside) {
     const nm = near.draft.name || 'this site';
     const meta = near.draft.meta ? ` (${near.draft.meta})` : '';
     if (confirm(`You're at ${nm}${meta}.\n\nStart work here?\n\nOK = yes, start work  ·  Cancel = pick a different job`)) {
@@ -4085,7 +4112,7 @@ async function dayBeginWorkSegment(gps) {
     });
   }
   renderSegments(); updateDashboard(); startSegmentTicker(); startDriftMonitor(); autoSave(); // clock taps are the record: save now, not after the debounce
-  onWorkStarted(segments[segments.length - 1]); // email Robert + Sean that work started
+  onWorkStarted(segments[segments.length - 1]); // morning email to Robert (first activity of the day)
   renderDayFlow();
   refreshWeekStrip();
 }
@@ -4329,7 +4356,7 @@ const TRAIL_SAME_SPOT_M = 100;                    // closer than this = the same
 const TRAIL_SAME_SPOT_EVERY_MS = 15 * 60000;      // still log the same spot every 15 min
 const TRAIL_MOVED_M = 1609;                       // 1 mile from the last point = ask
 const TRAIL_KEEP_DAYS = 120;
-const TRAIL_SRC_LABEL = { tap: 'Your tap', open: 'Opened app', tick: 'App open', drive: 'Driving' };
+const TRAIL_SRC_LABEL = { tap: 'Your tap', open: 'Opened app', tick: 'App open', drive: 'Driving', move: 'Moving' };
 var __trailBusy = false, __wakeLock = null, __wakeBusy = false; // var: renderDayFlow may run before this line
 var __trailCloudDays = new Set();
 var __trailCloudTimer = null;
@@ -4354,6 +4381,7 @@ function trailDayOpen() {
 function trailFix() {
   return new Promise(resolve => {
     if (!navigator.geolocation) return resolve(null);
+    if (__liveFix && Date.now() - __liveFix.t < 15000) return resolve(Object.assign({}, __liveFix));
     navigator.geolocation.getCurrentPosition(
       pos => {
         const g = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy) };
@@ -4420,6 +4448,7 @@ async function trailCapture(src) {
     pts.push(pt);
     trailSave(day, pts);
     renderTrailBox();
+    planCheck(pt);
     if (prev && d > TRAIL_MOVED_M) trailAskMoved(prev, pt, d);
     return pt;
   } finally { __trailBusy = false; }
@@ -4452,9 +4481,10 @@ function trailAskMoved(prev, pt, d) {
   const running = getRunningSegment();
   if (running && running.type === 'drive') return; // moving is the point of a drive
   if ((prev.acc || 0) > 300 || (pt.acc || 0) > 300) return; // a weak fix can jump a mile
-  if (document.getElementById('trailMovedPrompt')) return;
+  if (document.getElementById('trailMovedPrompt') || document.getElementById('planPrompt')) return;
   const working = running && running.type === 'workday';
   const where = pt.town && pt.town !== prev.town ? `You're in ${esc(pt.town)} now. ` : '';
+  promptBuzz();
   banner('trailMovedPrompt', `
     <div class="bb-title">You've moved ${metersToMilesStr(d)}</div>
     <div class="bb-text">${where}Last spot was at ${fmtClockTime(prev.t)}${prev.town ? ' in ' + esc(prev.town) : ''}. ${working ? 'Work is still on the clock.' : 'No clock is running.'}</div>
@@ -4497,19 +4527,20 @@ function renderTrailBox() {
   const box = document.getElementById('trailBox');
   if (!box) return;
   const pts = trailForDay(dayKey());
-  if (!pts.length && !trailDayOpen()) { box.hidden = true; return; }
-  box.hidden = false;
+  box.hidden = false; // always shown: the PLANNED STOPS button lives here
   const last = pts[pts.length - 1];
   const open = box.dataset.open === '1';
   const head = pts.length
     ? `${pts.length} ${pts.length === 1 ? 'spot' : 'spots'} today · last ${fmtClockTime(last.t)}${last.town ? ', ' + esc(last.town) : ''}`
-    : 'Logging starts when the app gets a GPS fix';
+    : (trailDayOpen() ? 'Logging starts when the app gets a GPS fix' : 'Starts with your first tap of the day');
+  const todayStops = planStopsForDay(dayKey());
   let list = '';
   if (open && pts.length) {
     list = '<div class="trail-list">' + pts.slice().reverse().map(p =>
       `<div class="trail-row"><b>${fmtClockTime(p.t)}</b> ${p.town ? esc(p.town) : fmtGps(p)}<span>${TRAIL_SRC_LABEL[p.src] || ''}${p.acc != null ? ' · ±' + p.acc + ' m' : ''}</span></div>`).join('') + '</div>';
   }
   box.innerHTML = `<button class="trail-head" onclick="toggleTrailBox()"><svg class="ic"><use href="#i-pin"/></svg><span>Location log: ${head}</span><span class="trail-more">${pts.length ? (open ? 'Hide' : 'Show') : ''}</span></button>${list}
+    <button class="action-btn-sm plan-btn" onclick="openPlanSheet()">Planned stops · ${todayStops.length} today${todayStops.length ? ': ' + esc(todayStops.map(x => x.name).join(', ')) : ''}</button>
     <div class="flow-hint">The phone only lets the app log while the screen is on. Open the app now and then through the day and each check-in gets logged.</div>`;
 }
 function toggleTrailBox() {
@@ -4521,6 +4552,7 @@ function toggleTrailBox() {
 
 function trailLoop() {
   syncWakeLock();
+  liveWatchSync();
   if (!trailDayOpen() || document.visibilityState !== 'visible') { renderTrailBox(); return; }
   trailSyncTaps();
   const r = getRunningSegment();
@@ -4531,11 +4563,319 @@ function trailLoop() {
   else renderTrailBox();
 }
 document.addEventListener('visibilitychange', () => {
-  if (document.visibilityState === 'visible') setTimeout(() => { trailCapture('open'); syncWakeLock(); }, 800);
-  else { syncWakeLock(); trailPushCloud(); }
+  if (document.visibilityState === 'visible') setTimeout(() => { trailCapture('open'); syncWakeLock(); liveWatchSync(); }, 800);
+  else { syncWakeLock(); trailPushCloud(); liveWatchSync(); }
 });
 trailPrune();
 setTimeout(() => { trailCapture('open'); renderTrailBox(); setInterval(trailLoop, 15000); }, 3000);
+
+// ═══════════════════════════════
+// LIVE GPS WATCH — the phone's GPS runs continuously while the app is on screen
+// ═══════════════════════════════
+// Taps use the freshest tight fix instead of a minute-old one, and the location log
+// gets a point every time you move 120 m+ (at most once a minute).
+var __liveFix = null, __liveWatchId = null;
+const TRAIL_MOVE_M = 120, TRAIL_MOVE_EVERY_MS = 60000;
+function liveWatchSync() {
+  if (!navigator.geolocation || !navigator.geolocation.watchPosition) return;
+  const want = document.visibilityState === 'visible' && (trailDayOpen() || planStopsForDay(dayKey()).length > 0);
+  if (want && __liveWatchId == null) {
+    __liveWatchId = navigator.geolocation.watchPosition(onLiveFix, () => {}, { enableHighAccuracy: true, maximumAge: 0, timeout: 30000 });
+  } else if (!want && __liveWatchId != null) {
+    navigator.geolocation.clearWatch(__liveWatchId); __liveWatchId = null;
+  }
+}
+function onLiveFix(pos) {
+  const f = { lat: pos.coords.latitude, lng: pos.coords.longitude, acc: Math.round(pos.coords.accuracy), t: pos.timestamp || Date.now() };
+  __liveFix = f;
+  lastKnownGps = { lat: f.lat, lng: f.lng, acc: f.acc };
+  planCheck(f);
+  if (!trailDayOpen() || f.acc > 75) return;
+  const pts = trailForDay(dayKey(f.t)), last = pts[pts.length - 1];
+  if (last && distanceMeters(f, last) >= TRAIL_MOVE_M && f.t - last.t >= TRAIL_MOVE_EVERY_MS) trailCapture('move');
+}
+
+// ═══════════════════════════════
+// PLANNED STOPS — the spots you plan to be, loaded ahead of time
+// ═══════════════════════════════
+// Each stop: day, name, address, GPS. Inside 200 m of today's stop → "You're at X, start
+// work?". Working at a stop and 400 m+ away on two good fixes → "Left X?". The report
+// lists each planned stop next to the first and last GPS fix seen there.
+const PLAN_ARRIVE_M = 200, PLAN_LEAVE_M = 400;
+function planAll() { return lsGet('fieldlog_plan') || []; }
+function planSaveAll(list) {
+  list.sort((a, b) => (a.day < b.day ? -1 : a.day > b.day ? 1 : a.addedAt - b.addedAt));
+  lsSet('fieldlog_plan', list);
+  if (cloudReady && !cloudSyncSilenced) {
+    cloudUserRef.collection('plan').doc('stops').set({ savedAt: Date.now(), stops: list })
+      .catch(e => { console.warn('planned stops backup failed:', e); noteCloudError(e); setSyncStatus('error'); });
+  }
+}
+function planStopsForDay(day) { return planAll().filter(s => s.day === day && s.lat != null); }
+function planStopNear(g, radius) {
+  let best = null;
+  planStopsForDay(dayKey()).forEach(s => { const d = distanceMeters(g, s); if (d <= radius && (!best || d < best.d)) best = { s, d }; });
+  return best ? best.s : null;
+}
+function promptBuzz() { try { if (navigator.vibrate) navigator.vibrate([250, 120, 250]); } catch (e) {} }
+
+// Coordinates or a full Google Maps link → GPS right away; anything else → address lookup
+function planParsePlace(text) {
+  const t = (text || '').trim();
+  const m = t.match(/@(-?\d{1,2}\.\d+),\s*(-?\d{1,3}\.\d+)/) || t.match(/[?&](?:q|query|ll|destination)=(-?\d{1,2}\.\d+)(?:,|%2C)\s*(-?\d{1,3}\.\d+)/i) || t.match(/^\s*(-?\d{1,2}\.\d+)\s*,\s*(-?\d{1,3}\.\d+)\s*$/);
+  if (m) return { lat: +m[1], lng: +m[2] };
+  return null;
+}
+async function planGeocode(q) {
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 8000);
+    const r = await fetch('https://nominatim.openstreetmap.org/search?format=jsonv2&limit=1&countrycodes=us&q=' + encodeURIComponent(q), { signal: ctrl.signal });
+    clearTimeout(timer);
+    if (!r.ok) return null;
+    const j = await r.json();
+    if (!j || !j[0]) return null;
+    return { lat: +j[0].lat, lng: +j[0].lon, found: j[0].display_name || '' };
+  } catch (e) { return null; }
+}
+
+function openPlanSheet() {
+  let ov = document.getElementById('planOverlay');
+  if (ov) ov.remove();
+  ov = document.createElement('div');
+  ov.id = 'planOverlay';
+  ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.setAttribute('aria-label', 'Planned stops');
+  ov.style.cssText = 'position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:10050;display:flex;align-items:center;justify-content:center;padding:12px';
+  ov.addEventListener('click', e => { if (e.target === ov) ov.remove(); });
+  document.body.appendChild(ov);
+  renderPlanSheet();
+}
+function renderPlanSheet(msg) {
+  const ov = document.getElementById('planOverlay');
+  if (!ov) return;
+  const keep = id => { const el = document.getElementById(id); return el ? el.value : ''; };
+  const day = keep('planDay') || lsGet('fieldlog_planLastDay') || dayKey();
+  const name = keep('planName'), place = keep('planPlace');
+  const from = dayKey(Date.now() - 2 * 86400000);
+  const list = planAll().filter(s => s.day >= from);
+  let lastDay = '';
+  const rows = list.map(s => {
+    const head = s.day !== lastDay ? `<div class="plan-day">${new Date(s.day + 'T12:00:00').toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</div>` : '';
+    lastDay = s.day;
+    return head + `<div class="plan-row"><div><b>${esc(s.name)}</b><span>${esc(s.found || s.addr || '')}</span>
+      <a href="${gpsMapsLink(s)}" target="_blank" rel="noopener">Check on map</a></div>
+      <button class="action-btn-sm" onclick="planDelete('${s.id}')" aria-label="Delete ${esc(s.name)}">Delete</button></div>`;
+  }).join('') || '<div class="flow-hint">No planned stops yet.</div>';
+  ov.innerHTML = `<div class="plan-sheet">
+    <div class="plan-top"><div style="font-family:var(--font-disp);font-size:22px;font-weight:800;letter-spacing:.8px;text-transform:uppercase">Planned stops</div><button class="action-btn-sm" onclick="document.getElementById('planOverlay').remove()" aria-label="Close">Close</button></div>
+    <label class="plan-lbl" for="planDay">Day</label><input id="planDay" type="date" value="${esc(day)}">
+    <label class="plan-lbl" for="planName">Name</label><input id="planName" placeholder="CFA 6139 Lufkin" value="${esc(name)}">
+    <label class="plan-lbl" for="planPlace">Address, Google Maps link, or coordinates</label><input id="planPlace" placeholder="4600 S Medford Dr, Lufkin, TX" value="${esc(place)}">
+    ${msg ? `<div class="plan-msg">${msg}</div>` : ''}
+    <div class="bb-row" style="display:flex;gap:8px;margin-top:10px">
+      <button class="dash-btn dash-btn-drive" style="flex:1" onclick="planAdd(false)">Add stop</button>
+      <button class="action-btn-sm" style="flex:1;margin:0" onclick="planAdd(true)">Use where I'm standing</button>
+    </div>
+    <details class="plan-bulk"><summary>Paste a list of stops</summary>
+      <label class="plan-lbl" for="planBulk">One stop per line: day(s) | name | address | coordinates (optional)</label>
+      <textarea id="planBulk" rows="5" placeholder="2026-12-10 | CFA 3739 West Hills | 6400 Fallbrook Ave, West Hills, CA | 34.1868, -118.6230&#10;2026-12-10 to 2026-12-14 | CFA 3733 Glendora | 1247 S Lone Hill Ave, Glendora, CA"></textarea>
+      <button class="dash-btn dash-btn-drive" style="width:100%;margin-top:8px" onclick="planBulkAdd()">Add these stops</button>
+    </details>
+    <div class="plan-list">${rows}</div>
+  </div>`;
+}
+// "2026-12-10", "2026-12-10 to 2026-12-14", or a comma list of either → list of days
+function planBulkDays(when) {
+  const out = [];
+  String(when || '').split(',').forEach(part => {
+    const m = part.trim().match(/^(\d{4}-\d{2}-\d{2})(?:\s*(?:to|-|–)\s*(\d{4}-\d{2}-\d{2}))?$/);
+    if (!m) return;
+    let d = new Date(m[1] + 'T12:00:00');
+    const end = new Date((m[2] || m[1]) + 'T12:00:00');
+    for (let i = 0; d <= end && i < 31; i++) { out.push(dayKey(d.getTime())); d = new Date(d.getTime() + 86400000); }
+  });
+  return out;
+}
+async function planBulkAdd() {
+  const text = ((document.getElementById('planBulk') || {}).value || '').trim();
+  if (!text) return renderPlanSheet('Paste the list first, one stop per line.');
+  const lines = text.split(/\r?\n/).map(l => l.trim()).filter(Boolean);
+  const list = planAll();
+  const placeCache = {};
+  let added = 0, skipped = 0;
+  const bad = [];
+  for (const line of lines) {
+    const [when, name, addr, coords] = line.split('|').map(x => (x || '').trim());
+    const days = planBulkDays(when);
+    if (!days.length || !name || (!addr && !coords)) { bad.push(line); continue; }
+    const key = coords || addr;
+    if (!placeCache[key]) {
+      let spot = coords ? planParsePlace(coords) : null, found = '';
+      if (spot) found = addr || 'From the coordinates in your list';
+      else {
+        renderPlanSheet(`Looking up ${esc(name)}…`);
+        const g = await planGeocode(addr);
+        if (g) { spot = { lat: g.lat, lng: g.lng }; found = g.found; }
+      }
+      if (!spot) { bad.push(line); continue; }
+      // City from the address line itself ("…, Glendora, CA 91740"); the map lookup can name the county seat instead
+      const cm = addr.match(/,\s*([A-Za-z .'-]+),\s*([A-Z]{2})\b/);
+      const geo = cm ? null : await reverseGeocode(spot);
+      placeCache[key] = { spot, found, town: cm ? cm[1].trim() + ', ' + cm[2] : geo ? geo.city + (geo.state ? ', ' + geo.state : '') : '' };
+    }
+    const p = placeCache[key];
+    days.forEach(day => {
+      if (list.some(s => s.day === day && s.name.toLowerCase() === name.toLowerCase())) { skipped++; return; }
+      list.push({ id: 'plan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), day, name, addr, found: p.found,
+        lat: +p.spot.lat.toFixed(6), lng: +p.spot.lng.toFixed(6), acc: null, town: p.town, addedAt: Date.now() });
+      added++;
+    });
+  }
+  if (added) planSaveAll(list);
+  renderPlanSheet(`Added ${added} stop${added === 1 ? '' : 's'}.` + (skipped ? ` ${skipped} already on the list.` : '') +
+    (bad.length ? ` ${bad.length} line${bad.length === 1 ? '' : 's'} couldn't be read (left in the box).` : ' Tap "Check on map" on each one.'));
+  if (bad.length) { const b = document.querySelector('#planOverlay .plan-bulk'); if (b) b.open = true; const t = document.getElementById('planBulk'); if (t) t.value = bad.join('\n'); }
+  renderTrailBox(); liveWatchSync();
+}
+async function planAdd(here) {
+  const day = (document.getElementById('planDay') || {}).value || dayKey();
+  const name = ((document.getElementById('planName') || {}).value || '').trim();
+  const place = ((document.getElementById('planPlace') || {}).value || '').trim();
+  if (!name) return renderPlanSheet('Give the stop a name first, like "CFA 6139 Lufkin".');
+  let spot = null, found = '';
+  if (here) {
+    renderPlanSheet('Getting a GPS fix…');
+    const f = await trailFix();
+    if (!f) return renderPlanSheet('No GPS fix. Step outside or try again.');
+    if (f.acc > 100) return renderPlanSheet(`GPS is only good to ±${f.acc} m right now. Step outside and try again.`);
+    spot = { lat: f.lat, lng: f.lng, acc: f.acc }; found = `Where you stood (±${f.acc} m)`;
+  } else {
+    if (!place) return renderPlanSheet('Type the address, or paste a Google Maps link or coordinates.');
+    spot = planParsePlace(place);
+    if (spot) found = 'From the coordinates you pasted';
+    else if (/goo\.gl|maps\.app/i.test(place)) return renderPlanSheet('Short Google links can\'t be read. Type the address instead, or press and hold the spot in Google Maps and paste the numbers it shows.');
+    else {
+      renderPlanSheet('Looking up the address…');
+      const g = await planGeocode(place);
+      if (!g) return renderPlanSheet('Couldn\'t find that address. Add the city and state, or paste the coordinates from Google Maps.');
+      spot = { lat: g.lat, lng: g.lng }; found = g.found;
+    }
+  }
+  const geo = await reverseGeocode(spot);
+  const list = planAll();
+  list.push({ id: 'plan_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6), day, name, addr: here ? '' : place, found,
+    lat: +spot.lat.toFixed(6), lng: +spot.lng.toFixed(6), acc: spot.acc || null,
+    town: geo ? geo.city + (geo.state ? ', ' + geo.state : '') : '', addedAt: Date.now() });
+  planSaveAll(list);
+  lsSet('fieldlog_planLastDay', day);
+  ['planName', 'planPlace'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  renderPlanSheet(`Added "${esc(name)}". Tap "Check on map" to make sure the pin is on the right building.`);
+  renderTrailBox(); liveWatchSync();
+}
+function planDelete(id) {
+  planSaveAll(planAll().filter(s => s.id !== id));
+  renderPlanSheet(); renderTrailBox();
+}
+
+// Arriving at / leaving a planned stop → ask, never guess
+function planCheck(f) {
+  if (!f || f.acc == null || f.acc > 100) return; // a weak fix can be 100s of meters off
+  const stops = planStopsForDay(dayKey(f.t));
+  if (!stops.length) return;
+  const asked = lsGet('fieldlog_planAsked') || {};
+  const running = getRunningSegment();
+  let changed = false;
+  stops.forEach(s => {
+    const d = distanceMeters(f, s);
+    const a = asked[s.id] || {};
+    if (d > PLAN_LEAVE_M && a.arrive) { delete a.arrive; changed = true; } // left: ask again next time you arrive
+    asked[s.id] = a;
+  });
+  // Arrival: no work running, inside a stop not asked about yet this visit
+  if (!running || (running.type === 'drive' && running.mode !== 'flight')) {
+    const near = stops.map(s => ({ s, d: distanceMeters(f, s) })).filter(x => x.d <= PLAN_ARRIVE_M).sort((x, y) => x.d - y.d)[0];
+    if (near && !asked[near.s.id].arrive && !document.getElementById('planPrompt')) {
+      asked[near.s.id].arrive = f.t; changed = true;
+      hideBanner('trailMovedPrompt');
+      promptBuzz();
+      const driving = running && running.type === 'drive';
+      banner('planPrompt', `
+        <div class="bb-title">You're at ${esc(near.s.name)}</div>
+        <div class="bb-text">Planned stop, ${Math.round(near.d)} m away (GPS ±${f.acc} m). ${driving ? 'Your drive is still running.' : 'No clock is running.'}</div>
+        <div class="bb-row">
+          <button class="dash-btn dash-btn-drive" onclick="planArriveStart('${near.s.id}')">${driving ? 'Arrived · start work' : 'Start work'}</button>
+          <button class="action-btn-sm" onclick="hideBanner('planPrompt')">Not yet</button>
+        </div>`);
+    }
+  }
+  // Leaving: working at a planned stop, 400 m+ away on two good fixes in a row
+  if (running && running.type === 'workday') {
+    const at = running.startGps ? stops.map(s => ({ s, d: distanceMeters(running.startGps, s) })).filter(x => x.d <= PLAN_LEAVE_M).sort((x, y) => x.d - y.d)[0] : null;
+    if (at) {
+      const d = distanceMeters(f, at.s);
+      if (d <= PLAN_LEAVE_M) { if (running.planOut) { delete running.planOut; delete running.planLeaveSnooze; scheduleAutoSave(); } }
+      else if (!running.planLeaveSnooze) {
+        if (!running.planOut) { running.planOut = f.t; scheduleAutoSave(); }
+        else if (f.t - running.planOut >= 20000 && !document.getElementById('planPrompt')) {
+          hideBanner('trailMovedPrompt');
+          promptBuzz();
+          banner('planPrompt', `
+            <div class="bb-title">Left ${esc(at.s.name)}?</div>
+            <div class="bb-text">GPS has you ${metersToMilesStr(d)} away since ${fmtClockTime(running.planOut)} (±${f.acc} m). Work is still on the clock.</div>
+            <div class="bb-row">
+              <button class="dash-btn dash-btn-drive" onclick="planLeaveAnswer(true)">Stop work · start drive</button>
+              <button class="action-btn-sm" onclick="planLeaveAnswer(false)">Still working</button>
+            </div>`);
+        }
+      }
+    }
+  }
+  if (changed) lsSet('fieldlog_planAsked', asked);
+}
+async function planArriveStart(id) {
+  hideBanner('planPrompt');
+  const stop = planAll().find(s => s.id === id);
+  if (!stop) return;
+  await planStartWorkAt(stop);
+}
+// Guarded like the big day buttons: a double tap can't start two workdays
+const planStartWorkAt = guardFlow(async function (stop) {
+  const running = getRunningSegment();
+  if (running && running.type === 'workday') return;
+  if (running) { await stopCurrentSegment(); }
+  await planSwitchToStopJob(stop);
+  await dayBeginWorkSegment(await getGps());
+});
+async function planLeaveAnswer(left) {
+  hideBanner('planPrompt');
+  const running = getRunningSegment();
+  if (!running || running.type !== 'workday') return;
+  if (left) { await dayStartDriving(); return; }
+  running.planLeaveSnooze = true; // asks again only after you're back on site and leave again
+  scheduleAutoSave();
+}
+// Put the open job on the planned stop: a pinned job right there, a job with the same
+// name, or a new job named after the stop and pinned to it
+async function planSwitchToStopJob(stop) {
+  let near = null;
+  try { near = await findNearestPinnedJob(stop); } catch (e) {}
+  if (near && near.distanceM <= PLAN_ARRIVE_M) { if (near.draft.id !== currentDraftId) await switchToDraft(near.draft.id); return; }
+  let drafts = [];
+  try { drafts = await dbGetAllDraftsLite(); } catch (e) {}
+  const same = drafts.find(d => (d.name || '').trim().toLowerCase() === stop.name.trim().toLowerCase());
+  if (same) { if (same.id !== currentDraftId) await switchToDraft(same.id); return; }
+  await newDraft();
+  document.getElementById('client').value = stop.name;
+  if (stop.town) {
+    const [c, st] = stop.town.split(', ');
+    document.getElementById('city').value = c || '';
+    document.getElementById('state').value = st || '';
+  }
+  pinnedLocation = { lat: stop.lat, lng: stop.lng, acc: stop.acc || null, pinnedAt: Date.now(), auto: true, fromPlan: true };
+  refreshPinDisplay();
+  await autoSave();
+  await refreshDraftSelector();
+}
 
 async function dayLeaveSite() {
   await stopCurrentSegment();
@@ -7523,7 +7863,7 @@ async function startDriveSegment() {
   updateDashboard();
   startSegmentTicker();
   scheduleAutoSave();
-  onDriveStarted(seg); // email Robert + Sean that the drive started
+  onDriveStarted(seg); // morning email to Robert (first activity of the day)
   if (tripLevel) showToast('Travel drive started', 'info', 2500);
   // Auto-prompt for start odometer photo
   setTimeout(() => promptOdometerPhoto(seg.id, 'start'), 200);
@@ -7571,7 +7911,7 @@ async function startWorkdaySegment() {
   startSegmentTicker();
   startDriftMonitor();
   scheduleAutoSave();
-  onWorkStarted(segments[segments.length - 1]); // email Robert + Sean that work started
+  onWorkStarted(segments[segments.length - 1]); // morning email to Robert (first activity of the day)
 }
 
 async function stopCurrentSegment() {
@@ -7787,7 +8127,18 @@ function blobToDataURL(blob) {
 // Report: the day's location log, one row per stop (points within 100 m run together)
 function trailReportHtml(day) {
   const pts = trailForDay(day);
-  if (!pts.length) return '';
+  const stops = planAll().filter(x => x.day === day && x.lat != null);
+  let planH = '';
+  if (stops.length) {
+    planH = `<div style="font-size:12px;font-weight:700;margin:8px 0 4px;color:#222">Planned stops vs GPS</div>
+      <table style="margin-bottom:12px"><thead><tr><th>Planned stop</th><th style="width:220px">GPS within ${PLAN_ARRIVE_M} m</th></tr></thead><tbody>`;
+    stops.forEach(x => {
+      const hits = pts.filter(p => distanceMeters(p, x) <= PLAN_ARRIVE_M);
+      planH += `<tr><td>${esc(x.name)}<br><span style="color:#666">${esc(x.found || x.addr || '')}</span></td><td>${hits.length ? fmtClockTime(hits[0].t) + (hits.length > 1 ? ' → ' + fmtClockTime(hits[hits.length - 1].t) : '') + ' · ' + hits.length + (hits.length === 1 ? ' fix' : ' fixes') : 'No GPS fix there'}</td></tr>`;
+    });
+    planH += '</tbody></table>';
+  }
+  if (!pts.length) return planH;
   const rows = [];
   pts.forEach(p => {
     const g = rows[rows.length - 1];
@@ -7804,6 +8155,7 @@ function trailReportHtml(day) {
     const srcs = [...new Set(pts.filter(p => p.t >= r.first.t && p.t <= r.last.t).map(p => TRAIL_SRC_LABEL[p.src] || p.src))].join(', ');
     h += `<tr><td>${r.n > 1 ? t1 + ' → ' + t2 : t1}</td><td>${place}${place ? '<br>' : ''}${link}${r.first.acc != null ? ' <span style="color:#666">±' + r.first.acc + ' m</span>' : ''}${r.answer ? '<br><span style="color:#666">' + ans[r.answer] + '</span>' : ''}</td><td>${r.n} · ${esc(srcs)}</td></tr>`;
   });
+  h = planH + h;
   h += `</tbody></table>
     <div style="font-size:10px;color:#666;margin:-6px 0 12px">GPS fixes are taken by the phone while the app is on screen: at each tap, each time the app is opened, and every few minutes while it stays open. Gaps mean the screen was off, not that no work happened.</div>`;
   return h;
@@ -11950,6 +12302,7 @@ async function refreshDraftSelector() {
 }
 
 async function newDraft() {
+  try { trailSyncTaps(); } catch (e) {} // copy this job's taps into the location log before it leaves memory
   await autoSave(); // save current first
   currentDraftId = null;
   localStorage.removeItem('currentDraftId');
@@ -11966,6 +12319,7 @@ async function switchToDraft(id) {
     await refreshDraftSelector(); // reset selection if he cancelled the confirm
     return;
   }
+  try { trailSyncTaps(); } catch (e) {} // copy this job's taps into the location log before it leaves memory
   await autoSave(); // save current first
   const draft = await dbGetDraft(id);
   if (!draft) {
@@ -12002,7 +12356,7 @@ async function deleteCurrentDraft() {
 // End of that drive    → "Lyle arrived in {city} at {time}"
 // The 3 EmailJS IDs live in localStorage (Settings), never in the repo.
 // ═══════════════════════════════
-const DRIVE_EMAIL_TO = 'robertl@mistamerica.com,seann@mistamerica.com';
+const DRIVE_EMAIL_TO = 'robertl@mistamerica.com'; // Robert only (Lyle, 12/8/2026)
 const DRIVE_EMAIL_CC = 'lylekrug@gmail.com';
 
 // ── REPORTING CADENCE ────────────────────────────────────────────────────
@@ -12016,7 +12370,7 @@ const DRIVE_EMAIL_CC = 'lylekrug@gmail.com';
 // record is unchanged; the notifications are what stopped.
 //
 // Flip to true to restore the old per-event cadence.
-const DAILY_EMAILS_ENABLED = false;
+const DAILY_EMAILS_ENABLED = true; // back on 12/8/2026 (Lyle): morning start + done-for-day + day recap, to Robert only
 
 // ── APP IDENTITY ──
 // This is Lyle's personal tool — built, owned, and run by him on his own
@@ -12100,7 +12454,7 @@ async function sendDriveEmail(kind, gps, whenMs, testMode, durationMs) {
       communications.push({
         id: 'comm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
         kind: 'email',
-        to: 'Robert + Sean (CC Lyle)',
+        to: 'Robert (CC Lyle)',
         subject,
         summary: message,
         sentAt: dayKey(when.getTime()),
@@ -12246,7 +12600,7 @@ async function sendDayPhotosEmail() {
     communications.push({
       id: 'comm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
       kind: 'email',
-      to: 'Robert + Sean (CC Lyle)',
+      to: 'Robert (CC Lyle)',
       subject,
       summary: message,
       sentAt: dayKey(new Date(b.start).getTime()),
@@ -12381,7 +12735,7 @@ async function sendDayRecapEmail() {
     }
     communications.push({
       id: 'comm_' + Date.now() + '_' + Math.random().toString(36).slice(2, 7),
-      kind: 'email', to: 'Robert + Sean (CC Lyle)', subject, summary: message,
+      kind: 'email', to: 'Robert (CC Lyle)', subject, summary: message,
       sentAt: tk, responseReceived: false, responseAt: '', responseSummary: ''
     });
     if (typeof renderCommunications === 'function') renderCommunications();
@@ -12398,7 +12752,7 @@ async function sendDayRecapEmail() {
 // ═══════════════════════════════
 // END-OF-DAY EMAIL
 // ═══════════════════════════════
-const EOD_RECIPIENTS = ['robertl@mistamerica.com', 'seann@mistamerica.com'];
+const EOD_RECIPIENTS = ['robertl@mistamerica.com']; // Robert only (Lyle, 12/8/2026)
 const EOD_TRIGGER_HOUR = 16; // 4pm local
 const EOD_TRIGGER_DAY = 5;   // Friday (0=Sun). Reporting is weekly, not daily.
 
